@@ -1,0 +1,44 @@
+// Dokumen: SuperDoc 1.47.6 (AGPL-3.0) dengan pengawal kandungan sendiri.
+const WD=(()=>{
+const $=i=>document.getElementById(i),MIME='application/vnd.openxmlformats-officedocument.wordprocessingml.document',W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+let sd=null,blank=null,dirty=false,fname='Document1',base=null,zoom=100,note=()=>{},blocked=0,seq=0;
+const ed=()=>sd?.activeEditor;
+async function count(blob){const z=await JSZip.loadAsync(blob),d=new DOMParser().parseFromString(await z.file('word/document.xml').async('string'),'application/xml'),n=t=>d.getElementsByTagNameNS(W,t),P=Object.keys(z.files);
+  return{teks:[...n('t')].reduce((a,t)=>a+t.textContent.replace(/\s/g,'').length,0),jadual:n('tbl').length,baris:n('tr').length,gambar:n('drawing').length+n('pict').length,hf:P.filter(p=>/word\/(header|footer)\d*\.xml$/.test(p)).length,nota:P.filter(p=>/word\/(footnotes|endnotes)\.xml$/.test(p)).length}}
+function state(){let t=0,b=0,g=0;ed().state.doc.descendants(n=>{const k=n.type.name;if(k==='table')t++;else if(k==='tableRow')b++;else if(/image|shape|drawing/i.test(k))g++});return{jadual:t,baris:b,teks:ed().state.doc.textContent.replace(/\s/g,'').length}}
+// Perubahan DOM luar yang merangkumi sempadan jadual tidak pernah datang daripada taipan biasa: pulihkan paparan, jangan ubah dokumen.
+function guard(){const v=ed()?.view,o=v?.domObserver;if(!o||o._mzm)return;const h=o.handleDOMChange;o._mzm=1;
+  o.handleDOMChange=function(from,to,typeOver,added){if(from>-1){const d=v.state.doc,a=d.resolve(Math.max(0,from)),b=d.resolve(Math.min(d.content.size,to));let tbl=false;if(!a.sameParent(b)||!a.parent.isTextblock&&!a.parent.inlineContent)d.nodesBetween(a.pos,b.pos,(n,p)=>{if(n.type.name==='tableRow'&&!(p<a.pos&&p+n.nodeSize>b.pos))tbl=true});
+    if(tbl){blocked++;v.docView.markDirty(a.pos,b.pos);v.updateState(v.state);return}}return h.call(this,from,to,typeOver,added)}}
+const exp=()=>sd.export({triggerDownload:false,exportType:['docx'],isFinalDoc:false,commentsType:'external'});
+async function open(file,name){const my=++seq;if(sd){try{sd.destroy()}catch{}sd=null}$('we').innerHTML='';$('wtb').innerHTML='';fname=name;App.title('w',name);
+  await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('This file took too long to open.')),60000);
+    try{sd=new SuperDoc({selector:'#we',document:file,documentMode:'editing',telemetry:{enabled:false},user:{name:'User',email:'user@example.invalid'},disableContextMenu:false,
+      modules:{ai:false,comments:false,toolbar:{selector:'#wtb',responsiveToContainer:true,excludeItems:['acceptTrackedChangeBySelection','rejectTrackedChangeOnSelection','documentMode','zoom','ai','ruler','search'],fonts:['Arial','Calibri','Cambria','Courier New','Georgia','Tahoma','Times New Roman','Verdana'].map(f=>({label:f,key:f,fontWeight:400,props:{style:{fontFamily:f}}}))}},
+      onReady:()=>{clearTimeout(t);ok()},onContentError:({error})=>{clearTimeout(t);no(error||Error('The content could not be read.'))},onEditorCreate:()=>setTimeout(guard)})}catch(e){clearTimeout(t);no(e)}});
+  if(my!==seq)return;guard();dirty=false;blocked=0;setTimeout(focus,150);ed().on('transaction',({transaction:t})=>{if(t.docChanged){dirty=true;$('wq').textContent=words()+' words, not saved'}});fit();$('wq').textContent=words()+' words'}
+const words=()=>{const d=ed()?.state.doc;return d?(d.textBetween(0,d.content.size,' ',' ').match(/\S+/g)||[]).length:0};
+function fit(){const w=$('we').parentNode.clientWidth;if(!w)return;setZ(Math.min(100,Math.floor((w-8)/(page()/.75)*100)))}
+const page=()=>{try{const s=ed().converter?.bodySectPr||ed().converter?.pageStyles;const p=ed().converter?.pageStyles?.pageSize?.width;return p?p*72:595}catch{return 595}};
+function setZ(z){zoom=Math.max(30,Math.min(200,Math.round(z)));try{sd.setZoom(zoom)}catch{}$('wm').textContent=zoom+'%'}
+async function baru(kind='kosong'){blank??=await(await fetch('dokumen-kosong.json')).json();const b=Uint8Array.from(atob(blank[kind]),c=>c.charCodeAt(0));await open(new File([b],'Document1.docx',{type:MIME}),'Document1');base=null}
+async function buka(f){const h=new Uint8Array(await f.slice(0,5).arrayBuffer());let from='',file=f;const base0=f.name.replace(/\.(docx?|docm|dotx?)$/i,'');
+  if(h[0]===0xD0&&h[1]===0xCF){await App.need('doc97.js');const u=new Uint8Array(await f.arrayBuffer());let o;try{o=await LitDoc.convertDocToDocx(u)}catch(e){console.warn(e);throw Error(e.code==='encrypted-document'?'This document is password-protected. Remove the password in Word first.':e.code==='not-word-document'?'This .doc file is from Word 95 or older, or is not a Word document. Open it in Word and save it as .docx.':'This .doc file could not be converted. Open it in Word and save it as .docx.')}
+    file=new File([o.docx],base0+'.docx',{type:MIME});from='Converted from the old .doc format. It will be saved as .docx. Compare it with the original, because WordArt, embedded objects and some text boxes may be missing.'}
+  else if(h[0]===0x7B)throw Error('This is a Rich Text (.rtf) file. Open it in Word and save it as .docx.');
+  let a;try{file=new File([await PRN.prep(file)],base0+'.docx',{type:MIME});a=await count(file)}catch{throw Error('This file is not a valid .docx, or it is password-protected.')}
+  const mac=(await JSZip.loadAsync(file)).file('word/vbaProject.bin');await open(file,base0);const b=await count(await exp()),L=diff(a,b);base=L.length?L:null;if(from)dirty=true;return[from,mac?'Macros in this document are not kept.':'',L.length?`This editor cannot keep ${L.join(', ')} from this file. You can read it here, but edit the original in Word or ONLYOFFICE.`:''].filter(Boolean).join(' ')}
+const N={teks:'some text',jadual:'some tables',baris:'some table rows',gambar:'some pictures or shapes',hf:'headers or footers',nota:'footnotes'};
+const diff=(a,b)=>Object.keys(N).filter(k=>a[k]!==undefined&&b[k]<a[k]).map(k=>N[k]);
+async function eksport(quiet){const s=state(),b=await exp(),L=diff(s,await count(b));if(L.length)throw Error(`Not saved: ${L.join(', ')} would have been lost. Your document on screen has not changed.`);if(base&&!quiet&&!await App.ask(`The saved file will be missing ${base.join(', ')}. Save it as a copy anyway?`))return null;return b}
+const C=(n,...a)=>{const f=ed()?.commands?.[n];if(!f)return false;const r=f(...a);focus();return r},focus=()=>{try{ed().view.focus()}catch{}};
+const inT=(n,...a)=>{if(C(n,...a)===false)note('Put the cursor inside a table first.')};
+let hits=[];
+const act={undo:()=>C('undo'),redo:()=>C('redo'),pbreak:()=>C('insertPageBreak'),rowA:()=>inT('addRowAfter'),colA:()=>inT('addColumnAfter'),rowD:()=>inT('deleteRow'),colD:()=>inT('deleteColumn'),merge:()=>{if(C('mergeCells')===false)note('Select several table cells first.')},split:()=>inT('splitCell'),tblD:()=>inT('deleteTable'),zoom:n=>setZ(zoom+n),fit,
+ margin:async v=>{const t={normal:1440,narrow:720,moderate:1080}[v];await sect(id=>ed().doc.sections.setPageMargins({target:id,top:t/1440,right:t/1440,bottom:t/1440,left:t/1440}))},
+ orient:async v=>{await sect(id=>ed().doc.sections.setPageSetup({target:id,orientation:v,width:v==='landscape'?11.693:8.268,height:v==='landscape'?8.268:11.693}));fit()},
+ find:async()=>{const q=await App.ask('Find in document',WD.q||'');if(!q)return;if(q!==WD.q){hits=[];WD.q=q}const m=sd.search(q)||[];if(!m.length){note(`"${q}" was not found.`);hits=[];return}const i=hits.length?(hits[0]+1)%m.length:0;hits=[i];sd.goToSearchResult(m[i]);note(`${i+1} of ${m.length}. Tap Find again for the next one.`)},
+ replace:async()=>{const q=await App.ask('Find text to replace',WD.q||'');if(!q)return;const w=await App.ask(`Replace every "${q}" with`,'',true);if(w==null)return;const m=(sd.search(q)||[]).filter(x=>x.from!=null);if(!m.length){note(`"${q}" was not found.`);return}const e=ed(),tr=e.state.tr;[...m].sort((a,b)=>b.from-a.from).forEach(x=>{if(!w){tr.delete(x.from,x.to);return}const r=e.state.doc.resolve(x.from+1);tr.replaceWith(x.from,x.to,e.schema.text(w,e.state.doc.nodeAt(x.from)?.marks||r.marks()))});e.view.dispatch(tr);note(`${m.length} places changed.`)}};
+async function sect(fn){try{const L=await ed().doc.sections.list();for(const s of L.items||L.sections||L){await fn(s.address||s.ref||s.target||s)}dirty=true}catch(e){note('The page settings could not be changed: '+e.message)}}
+return{init:n=>{note=n;$('wsc').addEventListener('click',e=>{if(sd&&!document.activeElement?.closest?.('.ProseMirror')&&!e.target.closest('button,input,a'))focus()});new ResizeObserver(()=>sd&&zoom<100&&fit()).observe($('we').parentNode)},baru,buka,eksport,act,state,count,q:'',fit,get dirty(){return dirty},set dirty(v){dirty=v;if(!v&&sd)$('wq').textContent=words()+' words'},get name(){return fname},set name(v){fname=v},get sd(){return sd},get ada(){return!!sd},get blocked(){return blocked}};
+})();

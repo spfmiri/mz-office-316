@@ -1,0 +1,6 @@
+Open-source components used by this app
+SuperDoc 1.47.6: AGPL-3.0 (see LICENSE-superdoc.txt); two built-in network addresses were disabled.
+HyperFormula 3.5.0: GPL-3.0
+ExcelJS 4.4.0, JSZip 3.10.1, @cantoo/pdf-lib 2.11.1, fontkit 2.0.4, Chart.js 4, @quirekit/lit-doc 0.3.3, reamkit 1.37.1: MIT
+SheetJS (@e965/xlsx 0.20.3), SSF 0.11.2, CFB 1.2.2, pdf.js 4.10.38: Apache-2.0
+Fonts: Liberation, Carlito, Noto Sans Symbols 2: SIL OFL 1.1; Caladea: Apache-2.0
