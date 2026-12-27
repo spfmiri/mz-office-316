@@ -1,7 +1,7 @@
 {
  "name": "MZ Office 316",
  "short_name": "MZ Office",
- "description": "Word, Excel and PDF tools that run on your own device.",
+ "description": "Word, Excel, PowerPoint and PDF tools that run on your own device.",
  "id": "./",
  "start_url": "./",
  "scope": "./",

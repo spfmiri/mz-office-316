@@ -1,0 +1,39 @@
+// PowerPoint tab: slide editor (pptx-viewer engine), template gallery, slide show, save and print.
+const PPM=(()=>{
+const $=i=>document.getElementById(i),MIME='application/vnd.openxmlformats-officedocument.presentationml.presentation';
+let v=null,say=()=>{},dirty=false,name='Presentation1',macro=false,T=null,seq=0,draft=null,drafts=0;
+const F=(family,n,bold,italic)=>({family,n,bold:!!bold,italic:!!italic}),FONTS=[];
+for(const [f,n] of [['Calibri','Carlito'],['Arial','LiberationSans'],['Times New Roman','LiberationSerif']])FONTS.push(F(f,n+'-Regular'),F(f,n+'-Bold',1),F(f,n+'-Italic',0,1),F(f,n+'-BoldItalic',1,1));
+FONTS.push(F('Cambria','Caladea-Regular'),F('Cambria','Caladea-Bold',1),F('Courier New','LiberationMono-Regular'),F('Courier New','LiberationMono-Bold',1));
+let fontP;const fonts=()=>fontP??=Promise.all(FONTS.map(async({n,...f})=>({...f,data:new Uint8Array(await(await fetch("fonts/"+n+".ttf")).arrayBuffer())}))).catch(e=>{fontP=null;console.warn(e);return[]});
+const CUSTOM={hiddenPanels:['titleBar'],disabledFeatures:['ai','collaboration'],hiddenDialogs:['share','broadcast'],hiddenExportFormats:['json'],
+ backstage:{hiddenPages:['home','new','open','save','saveAs','share','print','close','account'],hiddenCards:['share','saveAsPptx','saveAsPpt','saveAsPptm','versionHistory','print']},ribbon:{hiddenTabs:['record','help'],hiddenGroups:['addIns','home.addIns']}};
+const stat=()=>App.title('s',name+(dirty?' *':''));
+// Files the engine wants to download (pictures, video, PDF) go through the app's own Save.
+let raw=false;const click0=HTMLAnchorElement.prototype.click,disp0=HTMLAnchorElement.prototype.dispatchEvent;
+const mine=a=>!raw&&!a.dataset.raw&&(cap||!$('v-ppt').hidden)&&a.download&&/^(blob|data):/.test(a.href);
+let cap=null;const give=async a=>{if(cap){const c=cap;cap=null;return c(fetch(a.href).then(r=>r.arrayBuffer()).then(b=>new Uint8Array(b)))}try{const n=a.download,b=await(await fetch(a.href)).blob();raw=true;let m='';if(await App.save(n,b,x=>m=x))m='File saved.';say(m)}catch(e){console.warn(e);say('This file could not be saved here.')}finally{raw=false}};
+HTMLAnchorElement.prototype.click=function(){mine(this)?give(this):click0.call(this)};
+HTMLAnchorElement.prototype.dispatchEvent=function(e){if(e.type==='click'&&!this.isConnected&&mine(this)){give(this);return true}return disp0.call(this,e)};
+async function open(bytes,n,o={}){const my=++seq,h=$('sbox');if(bytes.length<4)throw Error('This file is empty.');
+ const z=bytes[0]===0x50&&bytes[1]===0x4B,cfb=bytes[0]===0xD0&&bytes[1]===0xCF;if(!z&&!cfb)throw Error('This file is not a PowerPoint presentation.');
+ let mac=false;if(z){let q;try{q=await JSZip.loadAsync(bytes)}catch{throw Error('This presentation is damaged and could not be opened.')}if(!q.file('ppt/presentation.xml'))throw Error('This file is not a PowerPoint presentation.');mac=!!q.file('ppt/vbaProject.bin')}
+ const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;visibility:hidden';h.append(box);let nv;const FN=await fonts();
+ try{await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('This presentation took too long to open.')),90000);
+  nv=PV.createPptxViewer(box,{source:bytes,editable:true,fonts:FN,googleFonts:false,allowExternalContent:false,autosave:true,autosaveIntervalMs:3000,filePath:'mz-'+my,rulerUnit:'centimetres',showCompatibilityToasts:false,fileName:n+'.pptx',authorName:'User',defaultThemeKey:'light',customization:CUSTOM,hiddenActions:['share','broadcast','record'],
+   storage:{save:async()=>{setTimeout(()=>document.querySelector('[data-f="s-simpan"]').click());return{keepOriginal:true}},readRecovery:async()=>undefined,clearRecovery:async()=>{},writeRecovery:async e=>{if(nv!==v)return;draft=e.bytes;drafts++;if(!dirty){dirty=true;stat()}App.touch?.()}},onPresentationChange:p=>{$('v-ppt').classList.toggle('show',p);document.body.dataset.show=p?'1':''},onChange:()=>{if(nv===v){dirty=true;stat();App.touch?.()}},onLoad:()=>{clearTimeout(t);ok()},onError:e=>{clearTimeout(t);no(e instanceof Error?e:Error(String(e?.message||e)))}})})}
+ catch(e){try{nv?.destroy()}catch{}box.remove();console.warn(e);throw Error(/password|encrypt/i.test(e.message)?'This presentation is password-protected. Remove the password in PowerPoint first.':/too long|too large/i.test(e.message)?e.message:cfb?'This old .ppt file could not be opened. It may be password-protected or older than PowerPoint 97.':'This presentation could not be opened.')}
+ if(my!==seq){nv.destroy();box.remove();return}
+ const old=v;v=nv;try{old?.destroy()}catch{}[...h.children].forEach(c=>c!==box&&c.remove());box.style.visibility='';$('shome').hidden=true;$('sbox').hidden=false;name=n;macro=mac;dirty=!!o.dirty;draft=null;stat();
+ return[cfb?'Converted from the old .ppt format. It will be saved as .pptx. Compare it with the original.':'',mac?'This presentation has macros. They never run here.':''].filter(Boolean).join(' ')}
+async function buka(f){return open(new Uint8Array(await f.arrayBuffer()),f.name.replace(/\.[^.]+$/,''),{dirty:/\.ppt$/i.test(f.name)})}
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function baru(k){T??=await(await fetch('slides.json')).json();const t=T.find(x=>x.k===k);await open(b64(t.d),k==='blank'?'Presentation1':t.n);return''}
+async function gallery(){T??=await(await fetch('slides.json')).json();const G=$('sgal');if(!G.children.length)for(const t of T){const b=document.createElement('button'),p=document.createElement('span'),n=document.createElement('b'),s=document.createElement('small');b.dataset.sk=t.k;p.className='sth';for(const j of t.i){const i=new Image();i.src='data:image/jpeg;base64,'+j;i.alt='';p.append(i)}n.textContent=t.n;s.textContent=t.u+(t.c>1?`. ${t.c} slides`:'');b.append(p,n,s);G.append(b)}
+ $('sback').hidden=!v;$('shome').hidden=false;$('sbox').hidden=true;$('sgal').querySelector('button').focus({preventScroll:true})}
+const need=()=>{if(!v)throw Error('Open a presentation or pick a template first.')};
+async function eksport(o={}){need();const a=document.activeElement;if(a?.isContentEditable&&$('sbox').contains(a)){a.blur();await new Promise(r=>setTimeout(r,60))}const b=await v.save(o.macro?'pptm':'pptx');return new Blob([b],{type:o.macro?'application/vnd.ms-powerpoint.presentation.macroEnabled.12':MIME})}
+const pdfOf=async w=>{const p=new Promise((r,j)=>{cap=r;setTimeout(()=>j(Error('The PDF took too long to create.')),180000)});p.catch(()=>{});try{await w.exportPdf();if(cap)await Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(Error('The PDF could not be created.')),20000))]);return await p}finally{cap=null}};
+async function toPdf(file){const box=document.createElement('div');box.style.cssText='position:fixed;left:0;top:0;width:1100px;height:760px;opacity:0;pointer-events:none;z-index:-1';document.body.append(box);const FN=await fonts();let w;try{await new Promise((ok,no)=>{w=PV.createPptxViewer(box,{source:file,fonts:FN,googleFonts:false,allowExternalContent:false,autosave:false,showCompatibilityToasts:false,onLoad:()=>ok(),onError:e=>no(Error('This presentation could not be opened. It may be password-protected or damaged.'))})});return await pdfOf(w)}finally{try{w?.destroy()}catch{}box.remove()}}
+return{toPdf,async pdf(){need();const a=document.activeElement;if(a?.isContentEditable)a.blur();await new Promise(r=>setTimeout(r,60));return pdfOf(v)},init:async s=>{say=s;await gallery()},buka,baru,gallery,eksport,back(){if(v){$('shome').hidden=true;$('sbox').hidden=false}},async show(){need();this.back();await v.enterPresentation()},
+ async take(){if(draft)return draft;return v.save(macro?'pptm':'pptx')},get drafts(){return drafts},get v(){return v},get macro(){return macro},get slide(){return v?.getCurrentSlide()||0},go(i){v?.goToSlide(i)},get dirty(){return dirty},set dirty(x){dirty=x;if(!x)draft=null;stat()},get name(){return name},set name(x){name=x},MIME}})();

@@ -1,6 +1,6 @@
 # MZ Office 316
 
-Word, Excel and PDF tools that run in the browser and can be installed as an app (PWA). Files are processed on the device and are not uploaded.
+Word, Excel, PowerPoint and PDF tools that run in the browser and can be installed as an app (PWA). Files are processed on the device and are not uploaded.
 
 This public copy contains no official templates, names or case data. Report templates are added on each device from a private template pack.
 
