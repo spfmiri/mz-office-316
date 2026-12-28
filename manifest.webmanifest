@@ -22,7 +22,30 @@
     ],
     "application/msword": [
      ".doc"
-    ],
+    ]
+   },
+   "icons": [
+    {
+     "src": "icons/docx-48.png",
+     "sizes": "48x48",
+     "type": "image/png"
+    },
+    {
+     "src": "icons/docx-96.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    },
+    {
+     "src": "icons/docx-256.png",
+     "sizes": "256x256",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "action": "./",
+   "launch_type": "multiple-clients",
+   "accept": {
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
      ".xlsx"
     ],
@@ -34,7 +57,30 @@
     ],
     "text/csv": [
      ".csv"
-    ],
+    ]
+   },
+   "icons": [
+    {
+     "src": "icons/xlsx-48.png",
+     "sizes": "48x48",
+     "type": "image/png"
+    },
+    {
+     "src": "icons/xlsx-96.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    },
+    {
+     "src": "icons/xlsx-256.png",
+     "sizes": "256x256",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "action": "./",
+   "launch_type": "multiple-clients",
+   "accept": {
     "application/vnd.openxmlformats-officedocument.presentationml.presentation": [
      ".pptx"
     ],
@@ -43,11 +89,51 @@
     ],
     "application/vnd.openxmlformats-officedocument.presentationml.slideshow": [
      ".ppsx"
-    ],
+    ]
+   },
+   "icons": [
+    {
+     "src": "icons/pptx-48.png",
+     "sizes": "48x48",
+     "type": "image/png"
+    },
+    {
+     "src": "icons/pptx-96.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    },
+    {
+     "src": "icons/pptx-256.png",
+     "sizes": "256x256",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "action": "./",
+   "launch_type": "multiple-clients",
+   "accept": {
     "application/pdf": [
      ".pdf"
     ]
-   }
+   },
+   "icons": [
+    {
+     "src": "icons/pdf-48.png",
+     "sizes": "48x48",
+     "type": "image/png"
+    },
+    {
+     "src": "icons/pdf-96.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    },
+    {
+     "src": "icons/pdf-256.png",
+     "sizes": "256x256",
+     "type": "image/png"
+    }
+   ]
   }
  ],
  "icons": [
