@@ -9,6 +9,47 @@
  "background_color": "#10223a",
  "theme_color": "#10223a",
  "lang": "en",
+ "launch_handler": {
+  "client_mode": "navigate-new"
+ },
+ "file_handlers": [
+  {
+   "action": "./",
+   "launch_type": "multiple-clients",
+   "accept": {
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+     ".docx"
+    ],
+    "application/msword": [
+     ".doc"
+    ],
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
+     ".xlsx"
+    ],
+    "application/vnd.ms-excel": [
+     ".xls"
+    ],
+    "application/vnd.ms-excel.sheet.macroEnabled.12": [
+     ".xlsm"
+    ],
+    "text/csv": [
+     ".csv"
+    ],
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": [
+     ".pptx"
+    ],
+    "application/vnd.ms-powerpoint": [
+     ".ppt"
+    ],
+    "application/vnd.openxmlformats-officedocument.presentationml.slideshow": [
+     ".ppsx"
+    ],
+    "application/pdf": [
+     ".pdf"
+    ]
+   }
+  }
+ ],
  "icons": [
   {
    "src": "icons/icon-192.png",
